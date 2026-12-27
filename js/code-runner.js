@@ -1204,11 +1204,11 @@
           try { data = JSON.parse(text); } catch { data = { output: text }; }
           renderResult({ status: 'failed', return_code: response.status, elapsed_seconds: null, output: data.message || data.output || text });
           if (response.status === 429) {
-            showRunnerToast('Free run limit reached (5/hour). Sign in with Google for unlimited runs.', 'warning');
+            showRunnerToast('Run limit reached (5 per hour). Please try again later.', 'warning');
           } else if (response.status === 401) {
             showRunnerToast('Session expired. Please sign in again.', 'warning');
           } else if (response.status === 403) {
-            showRunnerToast('Sign in required for Java files and custom dependencies.', 'warning');
+            showRunnerToast('Your own Java files and new dependencies cannot run here. The example projects can.', 'warning');
           }
           return;
         }
@@ -1341,12 +1341,9 @@
       } else if (outputText.includes('--- Timed out')) {
         els.metaStatus.textContent = 'Timeout';
         els.status.textContent = 'Timed out';
-        const isLoggedIn = !!(localStorage.getItem('gl_user_token') || sessionStorage.getItem('gl_user_token'));
-        if (!isLoggedIn) {
-          showRunnerToast('Execution timed out (1 min limit). Sign in with Google for up to 20 minutes.', 'warning');
-        } else {
-          showRunnerToast('Execution timed out after 20 minutes.', 'info');
-        }
+        const limit = outputText.match(/--- Timed out after (\d+)s/);
+        const minutes = limit ? Math.round(limit[1] / 60) : 0;
+        showRunnerToast(minutes ? `Stopped: the time limit is ${minutes} min.` : 'Stopped: time limit reached.', 'warning');
       } else if (outputText.includes('--- Exited with code')) {
         const m = outputText.match(/Exited with code (\S+)/);
         els.metaStatus.textContent = 'Failed';

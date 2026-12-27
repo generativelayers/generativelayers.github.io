@@ -1,11 +1,14 @@
 /**
  * gate.js — Access gate for review period.
  *
- * If the visitor has not authenticated via /enter.html,
+ * SITE_LOCKED = false: the site is open to everyone.
+ * SITE_LOCKED = true: if the visitor has not authenticated via /enter.html,
  * the entire page is replaced with a "site under review" screen.
  * The enter.html page itself must NOT include this script.
  */
 (function () {
+  var SITE_LOCKED = false;
+  if (!SITE_LOCKED) return;
   if (sessionStorage.getItem('gl_access') === 'granted') return;
 
   // Stop all further loading
